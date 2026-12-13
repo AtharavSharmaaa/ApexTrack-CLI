@@ -12,9 +12,14 @@ import java.util.List;
 public class RaceResultDao {
 
     public void recordRaceResult(String raceName, int driverId, int position, double pointsEarned) throws SQLException {
+        try (Connection conn = DatabaseConfig.getConnection()) {
+            recordRaceResult(conn, raceName, driverId, position, pointsEarned);
+        }
+    }
+
+    public void recordRaceResult(Connection conn, String raceName, int driverId, int position, double pointsEarned) throws SQLException {
         String sql = "INSERT INTO race_results (race_name, driver_id, position, points_earned) VALUES (?, ?, ?, ?)";
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, raceName);
             pstmt.setInt(2, driverId);
             pstmt.setInt(3, position);
@@ -24,6 +29,12 @@ public class RaceResultDao {
     }
 
     public List<String> getResultsByRace(String raceName) throws SQLException {
+        try (Connection conn = DatabaseConfig.getConnection()) {
+            return getResultsByRace(conn, raceName);
+        }
+    }
+
+    public List<String> getResultsByRace(Connection conn, String raceName) throws SQLException {
         List<String> results = new ArrayList<>();
         String sql = """
                 SELECT r.position, d.driver_name, r.points_earned
@@ -32,8 +43,7 @@ public class RaceResultDao {
                 WHERE r.race_name = ?
                 ORDER BY r.position ASC
                 """;
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, raceName);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
