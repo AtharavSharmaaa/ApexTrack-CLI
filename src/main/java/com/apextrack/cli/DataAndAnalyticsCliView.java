@@ -3,10 +3,12 @@ package com.apextrack.cli;
 import com.apextrack.analytics.ChampionshipAnalyticsService;
 import com.apextrack.analytics.ReportFormatter;
 import com.apextrack.exception.ChampionshipException;
+import com.apextrack.io.CsvImportExportService;
 import com.apextrack.model.ConstructorTeam;
 import com.apextrack.model.Driver;
 import com.apextrack.service.ChampionshipService;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,11 +19,13 @@ public class DataAndAnalyticsCliView {
     private final ChampionshipService championshipService;
     private final ChampionshipAnalyticsService analyticsService;
     private final ReportFormatter reportFormatter;
+    private final CsvImportExportService csvService;
 
     public DataAndAnalyticsCliView(ChampionshipService championshipService) {
         this.championshipService = championshipService;
         this.analyticsService = new ChampionshipAnalyticsService();
         this.reportFormatter = new ReportFormatter();
+        this.csvService = new CsvImportExportService();
     }
 
     public void showMenu(Scanner scanner) {
@@ -31,6 +35,8 @@ public class DataAndAnalyticsCliView {
             System.out.println("1. View Driver Standings");
             System.out.println("2. View Constructor Standings");
             System.out.println("3. View Analytics Summary");
+            System.out.println("4. Export Driver Standings to CSV");
+            System.out.println("5. Import Drivers from CSV");
             System.out.println("0. Back");
             System.out.print("Select option: ");
             String choice = scanner.nextLine().trim();
@@ -59,6 +65,25 @@ public class DataAndAnalyticsCliView {
                         System.out.println(reportFormatter.formatAnalyticsSummary(
                                 leader, topThree, avgDriverPts, totalDriverPts, totalTeamPts, byNation
                         ));
+                    }
+                    case "4" -> {
+                        System.out.print("Enter output CSV path (e.g. exports/drivers.csv): ");
+                        String pathStr = scanner.nextLine().trim();
+                        List<Driver> drivers = championshipService.fetchDriverStandings();
+                        Path out = Path.of(pathStr);
+                        csvService.exportDriverStandings(drivers, out);
+                        System.out.println("Exported " + drivers.size() + " drivers to " + out.toAbsolutePath());
+                    }
+                    case "5" -> {
+                        System.out.print("Enter input CSV path (e.g. exports/drivers.csv): ");
+                        String pathStr = scanner.nextLine().trim();
+                        List<Driver> imported = csvService.importDrivers(Path.of(pathStr));
+                        int count = 0;
+                        for (Driver d : imported) {
+                            championshipService.registerDriver(d);
+                            count++;
+                        }
+                        System.out.println("Imported " + count + " drivers into database.");
                     }
                     case "0" -> back = true;
                     default -> System.out.println("Invalid option. Try again.");
