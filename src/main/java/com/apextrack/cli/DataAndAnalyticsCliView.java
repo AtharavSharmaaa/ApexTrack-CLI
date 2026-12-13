@@ -6,7 +6,10 @@ import com.apextrack.exception.ChampionshipException;
 import com.apextrack.model.ConstructorTeam;
 import com.apextrack.model.Driver;
 import com.apextrack.service.ChampionshipService;
+
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Scanner;
 
 public class DataAndAnalyticsCliView {
@@ -45,10 +48,18 @@ public class DataAndAnalyticsCliView {
                     case "3" -> {
                         List<Driver> drivers = championshipService.fetchDriverStandings();
                         List<ConstructorTeam> teams = championshipService.fetchConstructorStandings();
+
+                        Optional<Driver> leader = analyticsService.getChampionshipLeader(drivers);
+                        List<Driver> topThree = analyticsService.getTopDrivers(drivers, 3);
                         double avgDriverPts = analyticsService.calculateAverageDriverPoints(drivers);
-                        double totalTeamPts = teams.stream().mapToDouble(ConstructorTeam::getPoints).sum();
-                        System.out.printf("Average Driver Points: %.2f%n", avgDriverPts);
-                        System.out.printf("Total Constructor Points: %.2f%n", totalTeamPts);                    }
+                        double totalDriverPts = analyticsService.getTotalDriverPoints(drivers);
+                        double totalTeamPts = analyticsService.getTotalConstructorPoints(teams);
+                        Map<String, Double> byNation = analyticsService.getPointsByNationality(drivers);
+
+                        System.out.println(reportFormatter.formatAnalyticsSummary(
+                                leader, topThree, avgDriverPts, totalDriverPts, totalTeamPts, byNation
+                        ));
+                    }
                     case "0" -> back = true;
                     default -> System.out.println("Invalid option. Try again.");
                 }
