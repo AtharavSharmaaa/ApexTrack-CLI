@@ -30,7 +30,7 @@ public class ConsoleMenuManager {
             System.out.println("1. Register Constructor Team");
             System.out.println("2. Register Driver");
             System.out.println("3. Record Race Result");
-            System.out.println("4. Data & Anylitics");
+            System.out.println("4. Data & Analytics");
             System.out.println("5. Race Simulation & Pit Lane Menu");
             System.out.println("0. Exit");
             System.out.print("Select option: ");
@@ -39,8 +39,7 @@ public class ConsoleMenuManager {
             try {
                 switch (choice) {
                     case "1" -> {
-                        System.out.print("Team ID: ");
-                        int id = Integer.parseInt(scanner.nextLine().trim());
+                        int id = readInt(scanner, "Team ID: ");
                         System.out.print("Team Name: ");
                         String name = scanner.nextLine().trim();
                         System.out.print("Engine Supplier: ");
@@ -49,28 +48,22 @@ public class ConsoleMenuManager {
                         System.out.println("Team registered.");
                     }
                     case "2" -> {
-                        System.out.print("Driver ID: ");
-                        int id = Integer.parseInt(scanner.nextLine().trim());
+                        int id = readInt(scanner, "Driver ID: ");
                         System.out.print("Name: ");
                         String name = scanner.nextLine().trim();
                         System.out.print("Nationality: ");
                         String nation = scanner.nextLine().trim();
-                        System.out.print("Car Number: ");
-                        int carNo = Integer.parseInt(scanner.nextLine().trim());
-                        System.out.print("Team ID: ");
-                        int teamId = Integer.parseInt(scanner.nextLine().trim());
+                        int carNo = readInt(scanner, "Car Number: ");
+                        int teamId = readInt(scanner, "Team ID: ");
                         championshipService.registerDriver(new Driver(id, name, nation, carNo, teamId, 0.0, 0));
                         System.out.println("Driver registered.");
                     }
                     case "3" -> {
                         System.out.print("Race Name: ");
                         String race = scanner.nextLine().trim();
-                        System.out.print("Driver ID: ");
-                        int driverId = Integer.parseInt(scanner.nextLine().trim());
-                        System.out.print("Team ID: ");
-                        int teamId = Integer.parseInt(scanner.nextLine().trim());
-                        System.out.print("Finish Position (1-20): ");
-                        int pos = Integer.parseInt(scanner.nextLine().trim());
+                        int driverId = readInt(scanner, "Driver ID: ");
+                        int teamId = readInt(scanner, "Team ID: ");
+                        int pos = readInt(scanner, "Finish Position (1-20): ");
                         System.out.print("Fastest Lap? (true/false): ");
                         boolean fl = Boolean.parseBoolean(scanner.nextLine().trim());
                         championshipService.recordRaceFinish(race, driverId, teamId, pos, fl);
@@ -81,11 +74,23 @@ public class ConsoleMenuManager {
                     case "0" -> running = false;
                     default -> System.out.println("Invalid option.");
                 }
-            } catch (ChampionshipException | NumberFormatException e) {
+            } catch (ChampionshipException e) {
                 System.out.println("Error: " + e.getMessage());
             }
         }
         scanner.close();
         System.out.println("Exiting ApexTrack CLI.");
+    }
+
+    private int readInt(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String raw = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(raw);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid whole number.");
+            }
+        }
     }
 }
