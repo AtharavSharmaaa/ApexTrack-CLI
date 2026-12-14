@@ -1,0 +1,6 @@
+driver_id,driver_name,nationality,car_number,team_id,points,wins
+101,Max Verstappen,Dutch,1,1,0.0,0
+102,Lando Norris,British,4,2,0.0,0
+103,Charles Leclerc,Monégasque,16,3,0.0,0
+104,Oscar Piastri,Australian,81,2,0.0,0
+105,George Russell,British,63,4,0.0,0
