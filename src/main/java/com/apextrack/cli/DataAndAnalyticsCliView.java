@@ -35,8 +35,7 @@ public class DataAndAnalyticsCliView {
             System.out.println("1. View Driver Standings");
             System.out.println("2. View Constructor Standings");
             System.out.println("3. View Analytics Summary");
-            System.out.println("4. Export Driver Standings to CSV");
-            System.out.println("5. Import Drivers from CSV");
+            System.out.println("4. Import Drivers from CSV");
             System.out.println("0. Back");
             System.out.print("Select option: ");
             String choice = scanner.nextLine().trim();
@@ -67,15 +66,7 @@ public class DataAndAnalyticsCliView {
                         ));
                     }
                     case "4" -> {
-                        System.out.print("Enter output CSV path (e.g. exports/drivers.csv): ");
-                        String pathStr = scanner.nextLine().trim();
-                        List<Driver> drivers = championshipService.fetchDriverStandings();
-                        Path out = Path.of(pathStr);
-                        csvService.exportDriverStandings(drivers, out);
-                        System.out.println("Exported " + drivers.size() + " drivers to " + out.toAbsolutePath());
-                    }
-                    case "5" -> {
-                        System.out.print("Enter input CSV path (e.g. exports/drivers.csv): ");
+                        System.out.print("Enter CSV file path (e.g. drivers.csv): ");
                         String pathStr = scanner.nextLine().trim();
                         List<Driver> imported = csvService.importDrivers(Path.of(pathStr));
                         int count = 0;
